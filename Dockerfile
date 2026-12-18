@@ -4,7 +4,6 @@ FROM php:8.4-fpm-trixie AS php
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends curl nginx supervisor \
     && rm -rf /var/lib/apt/lists/*
-RUN docker-php-ext-enable opcache
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisord.conf

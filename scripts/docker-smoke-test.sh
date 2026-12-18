@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds the production image, starts it with a dummy Mailgun key and checks
 # that it serves the site the way production does.
-# Usage: [SMOKE_TEST_PORT=8080] scripts/docker-smoke-test.sh [image-tag]
+# Usage: [SMOKE_TEST_PORT=8080] scripts/docker-smoke-test.sh
 set -euo pipefail
 
-image="${1:-animalrightsmap:smoke-test}"
+image="animalrightsmap:smoke-test"
 container="animalrightsmap-smoke-test"
 port="${SMOKE_TEST_PORT:-8080}"
 base_url="http://localhost:$port"
@@ -52,7 +52,7 @@ check() {
     shift 3
     local body status
     body="$(mktemp)"
-    status="$(curl --silent --output "$body" --write-out '%{http_code}' "$@" "$base_url$path")"
+    status="$(curl --silent --show-error --output "$body" --write-out '%{http_code}' "$@" "$base_url$path" || true)"
     if [ "$status" != "$expected_status" ]; then
         fail "$path returned $status, expected $expected_status"
     fi
@@ -72,7 +72,7 @@ check /.env 403 ''
 check /mail.php 405 'Method Not Allowed'
 check /mail.php 400 'Invalid submission' --data 'name='
 
-content_type="$(curl --silent --fail --output /dev/null --write-out '%{content_type}' "$base_url/index.js")"
+content_type="$(curl --silent --show-error --fail --output /dev/null --write-out '%{content_type}' "$base_url/index.js" || true)"
 if [[ "$content_type" != application/javascript* ]]; then
     fail "/index.js served as '$content_type'"
 fi
@@ -80,7 +80,7 @@ echo "ok   /index.js $content_type"
 
 # mail.php reads the Mailgun key from $_ENV, so php-fpm must pass the container's env through
 docker exec "$container" sh -c 'echo "<?php echo \$_ENV[\"MAILGUN_API_KEY\"] ?? \"missing\";" > /app/public/env-check.php'
-key_seen_by_php="$(curl --silent "$base_url/env-check.php")"
+key_seen_by_php="$(curl --silent --show-error "$base_url/env-check.php" || true)"
 docker exec "$container" rm /app/public/env-check.php
 if [ "$key_seen_by_php" != "$mailgun_api_key" ]; then
     fail "php-fpm sees MAILGUN_API_KEY as '$key_seen_by_php'"
