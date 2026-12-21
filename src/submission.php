@@ -38,7 +38,7 @@ function arm_client_ip(array $server): string
     // One visitor usually holds a whole IPv6 /64, so cycling through its
     // addresses must not reset the limit.
     if (filter_var($clientIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
-        return IpUtils::anonymize($clientIp, 0, 8);
+        return IpUtils::anonymize($clientIp, v4Bytes: 0, v6Bytes: 8);
     }
 
     return $clientIp;
