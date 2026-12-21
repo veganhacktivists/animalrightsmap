@@ -53,6 +53,50 @@ class SubmissionTest extends TestCase
         ]));
     }
 
+    public function testClientIpUsesCloudflareHeaderWhenPeerIsCloudflare(): void
+    {
+        $this->assertSame('203.0.113.7', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '1.2.3.4, 172.70.1.2',
+            'HTTP_CF_CONNECTING_IP' => '203.0.113.7',
+        ]));
+    }
+
+    public function testClientIpUsesCloudflareHeaderWhenPeerIsCloudflareIpv6(): void
+    {
+        $this->assertSame('2001:db8:1:2::', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '2a06:98c1:3120::3',
+            'HTTP_CF_CONNECTING_IP' => '2001:db8:1:2:aaaa::7',
+        ]));
+    }
+
+    public function testClientIpKeysIpv6OnTheSlash64(): void
+    {
+        $this->assertSame(
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2::1']),
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2:ffff:ffff:ffff:ffff'])
+        );
+        $this->assertNotSame(
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2::1']),
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:3::1'])
+        );
+    }
+
+    public function testClientIpIgnoresCloudflareHeaderFromDirectClient(): void
+    {
+        // Hitting the origin directly, a client can send any CF-Connecting-IP.
+        $this->assertSame('198.51.100.9', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '198.51.100.9',
+            'HTTP_CF_CONNECTING_IP' => '203.0.113.7',
+        ]));
+    }
+
+    public function testClientIpKeepsCloudflarePeerWithoutCloudflareHeader(): void
+    {
+        $this->assertSame('172.70.1.2', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR' => '172.70.1.2',
+        ]));
+    }
+
     public function testValidSubmissionIsReturnedTrimmed(): void
     {
         $fields = arm_validate_submission([
