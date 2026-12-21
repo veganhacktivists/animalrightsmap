@@ -14,28 +14,26 @@ const ARM_CLOUDFLARE_RANGES = [
 ];
 
 /**
- * Resolve the IP the rate limiter keys on.
+ * Resolve the client the rate limiter keys on.
  *
- * Traefik appends the real peer to X-Forwarded-For, so the last entry is the
- * one a client cannot spoof by sending a header of its own. Behind Cloudflare
- * that peer is a Cloudflare edge shared by many visitors, so CF-Connecting-IP
- * is used instead, but only then: the origin is also reachable directly, where
- * a client could send any CF-Connecting-IP it likes.
+ * Traefik appends the real peer to X-Forwarded-For as the last entry. When that
+ * peer is a Cloudflare edge, CF-Connecting-IP holds the visitor; from any other
+ * peer it could be forged, as the origin also answers direct requests.
  */
 function arm_client_ip(array $server): string
 {
-    $peer = $server['REMOTE_ADDR'] ?? 'unknown';
+    $clientIp = $server['REMOTE_ADDR'] ?? 'unknown';
 
     if (isset($server['HTTP_X_FORWARDED_FOR'])) {
         $parts = array_map('trim', explode(',', $server['HTTP_X_FORWARDED_FOR']));
-        $peer = end($parts);
+        $clientIp = end($parts);
     }
 
-    if (isset($server['HTTP_CF_CONNECTING_IP']) && arm_ip_in_ranges($peer, ARM_CLOUDFLARE_RANGES)) {
-        return trim($server['HTTP_CF_CONNECTING_IP']);
+    if (isset($server['HTTP_CF_CONNECTING_IP']) && arm_ip_in_ranges($clientIp, ARM_CLOUDFLARE_RANGES)) {
+        $clientIp = $server['HTTP_CF_CONNECTING_IP'];
     }
 
-    return $peer;
+    return $clientIp;
 }
 
 /**
