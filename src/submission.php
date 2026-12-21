@@ -3,6 +3,8 @@
 // The decision-making behind the group-submission endpoint, kept apart from
 // the request handling in public/mail.php so it can be tested directly.
 
+use Symfony\Component\HttpFoundation\IpUtils;
+
 // https://www.cloudflare.com/ips/
 const ARM_CLOUDFLARE_RANGES = [
     '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
@@ -29,64 +31,17 @@ function arm_client_ip(array $server): string
         $clientIp = end($parts);
     }
 
-    if (isset($server['HTTP_CF_CONNECTING_IP']) && arm_ip_in_ranges($clientIp, ARM_CLOUDFLARE_RANGES)) {
+    if (isset($server['HTTP_CF_CONNECTING_IP']) && IpUtils::checkIp($clientIp, ARM_CLOUDFLARE_RANGES)) {
         $clientIp = $server['HTTP_CF_CONNECTING_IP'];
     }
 
-    return arm_ipv6_network($clientIp);
-}
-
-/**
- * Cut an IPv6 address to its /64 network, which one visitor usually holds whole,
- * so cycling through its addresses does not reset the limit. Other values are
- * returned unchanged.
- */
-function arm_ipv6_network(string $ip): string
-{
-    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-        return $ip;
+    // One visitor usually holds a whole IPv6 /64, so cycling through its
+    // addresses must not reset the limit.
+    if (filter_var($clientIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+        return IpUtils::anonymize($clientIp, 0, 8);
     }
 
-    return inet_ntop(substr(inet_pton($ip), 0, 8).str_repeat("\0", 8)).'/64';
-}
-
-/**
- * Whether an IPv4 or IPv6 address falls inside any of the given CIDR ranges.
- */
-function arm_ip_in_ranges(string $ip, array $ranges): bool
-{
-    if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
-        return false;
-    }
-
-    $address = inet_pton($ip);
-
-    foreach ($ranges as $range) {
-        [$subnet, $prefixLength] = explode('/', $range);
-        $network = inet_pton($subnet);
-        $prefixLength = (int) $prefixLength;
-
-        if (strlen($network) !== strlen($address)) {
-            continue;
-        }
-
-        $wholeBytes = intdiv($prefixLength, 8);
-        if (substr($address, 0, $wholeBytes) !== substr($network, 0, $wholeBytes)) {
-            continue;
-        }
-
-        $remainingBits = $prefixLength % 8;
-        if ($remainingBits === 0) {
-            return true;
-        }
-
-        $mask = (0xff << (8 - $remainingBits)) & 0xff;
-        if (((ord($address[$wholeBytes]) ^ ord($network[$wholeBytes])) & $mask) === 0) {
-            return true;
-        }
-    }
-
-    return false;
+    return $clientIp;
 }
 
 /**
