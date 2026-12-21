@@ -63,10 +63,22 @@ class SubmissionTest extends TestCase
 
     public function testClientIpUsesCloudflareHeaderWhenPeerIsCloudflareIpv6(): void
     {
-        $this->assertSame('2001:db8::7', arm_client_ip([
+        $this->assertSame('2001:db8:1:2::/64', arm_client_ip([
             'HTTP_X_FORWARDED_FOR'  => '2a06:98c1:3120::3',
-            'HTTP_CF_CONNECTING_IP' => '2001:db8::7',
+            'HTTP_CF_CONNECTING_IP' => '2001:db8:1:2:aaaa::7',
         ]));
+    }
+
+    public function testClientIpKeysIpv6OnTheSlash64(): void
+    {
+        $this->assertSame(
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2::1']),
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2:ffff:ffff:ffff:ffff'])
+        );
+        $this->assertNotSame(
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:2::1']),
+            arm_client_ip(['REMOTE_ADDR' => '2001:db8:1:3::1'])
+        );
     }
 
     public function testClientIpIgnoresCloudflareHeaderFromDirectClient(): void

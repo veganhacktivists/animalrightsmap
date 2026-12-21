@@ -33,7 +33,21 @@ function arm_client_ip(array $server): string
         $clientIp = $server['HTTP_CF_CONNECTING_IP'];
     }
 
-    return $clientIp;
+    return arm_ipv6_network($clientIp);
+}
+
+/**
+ * Cut an IPv6 address to its /64 network, which one visitor usually holds whole,
+ * so cycling through its addresses does not reset the limit. Other values are
+ * returned unchanged.
+ */
+function arm_ipv6_network(string $ip): string
+{
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+        return $ip;
+    }
+
+    return inet_ntop(substr(inet_pton($ip), 0, 8).str_repeat("\0", 8)).'/64';
 }
 
 /**
