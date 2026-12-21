@@ -18,8 +18,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Mailgun\Mailgun;
 
-// 5 accepted POSTs per 10 minutes per IP, keyed by client IP.
-// X-Forwarded-For is trusted because all traffic enters through Traefik.
+// 5 accepted POSTs per 10 minutes per visitor IP (see arm_client_ip).
 $factory = new RateLimiterFactory(
     [
         'id'       => 'mail_submission',

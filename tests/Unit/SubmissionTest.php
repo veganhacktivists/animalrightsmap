@@ -53,6 +53,59 @@ class SubmissionTest extends TestCase
         ]));
     }
 
+    public function testClientIpUsesCloudflareHeaderWhenPeerIsCloudflare(): void
+    {
+        $this->assertSame('203.0.113.7', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '203.0.113.7, 172.70.1.2',
+            'HTTP_CF_CONNECTING_IP' => '203.0.113.7',
+        ]));
+    }
+
+    public function testClientIpUsesCloudflareHeaderWhenPeerIsCloudflareIpv6(): void
+    {
+        $this->assertSame('2001:db8::7', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '2a06:98c1:3120::3',
+            'HTTP_CF_CONNECTING_IP' => '2001:db8::7',
+        ]));
+    }
+
+    public function testClientIpIgnoresCloudflareHeaderFromDirectClient(): void
+    {
+        // Hitting the origin directly, a client can send any CF-Connecting-IP.
+        $this->assertSame('198.51.100.9', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR'  => '198.51.100.9',
+            'HTTP_CF_CONNECTING_IP' => '203.0.113.7',
+        ]));
+    }
+
+    public function testClientIpKeepsCloudflarePeerWithoutCloudflareHeader(): void
+    {
+        $this->assertSame('172.70.1.2', arm_client_ip([
+            'HTTP_X_FORWARDED_FOR' => '172.70.1.2',
+        ]));
+    }
+
+    public static function cloudflareRangeEdges(): array
+    {
+        return [
+            'first of 173.245.48.0/20'   => ['173.245.48.0', true],
+            'last of 173.245.48.0/20'    => ['173.245.63.255', true],
+            'just past 173.245.48.0/20'  => ['173.245.64.0', false],
+            'just before 162.158.0.0/15' => ['162.157.255.255', false],
+            'last of 162.158.0.0/15'     => ['162.159.255.255', true],
+            'last of 2a06:98c0::/29'     => ['2a06:98c7:ffff::1', true],
+            'just past 2a06:98c0::/29'   => ['2a06:98c8::1', false],
+            'non-Cloudflare IPv4'        => ['8.8.8.8', false],
+            'not an IP'                  => ['unknown', false],
+        ];
+    }
+
+    #[DataProvider('cloudflareRangeEdges')]
+    public function testIpInRangesMatchesRangeEdges(string $ip, bool $expected): void
+    {
+        $this->assertSame($expected, arm_ip_in_ranges($ip, ARM_CLOUDFLARE_RANGES));
+    }
+
     public function testValidSubmissionIsReturnedTrimmed(): void
     {
         $fields = arm_validate_submission([
