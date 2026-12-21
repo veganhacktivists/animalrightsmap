@@ -100,17 +100,19 @@ class SubmissionTest extends TestCase
     public static function cloudflareRangeEdges(): array
     {
         return [
-            'first of 173.245.48.0/20'   => ['173.245.48.0', true],
-            'last of 173.245.48.0/20'    => ['173.245.63.255', true],
-            'just past 173.245.48.0/20'  => ['173.245.64.0', false],
-            'just before 162.158.0.0/15' => ['162.157.255.255', false],
-            'last of 162.158.0.0/15'     => ['162.159.255.255', true],
-            'last of 2a06:98c0::/29'     => ['2a06:98c7:ffff::1', true],
-            'just past 2a06:98c0::/29'   => ['2a06:98c8::1', false],
-            'inside 2606:4700::/32'      => ['2606:4700:ffff::1', true],
-            'just past 2606:4700::/32'   => ['2606:4701::1', false],
-            'non-Cloudflare IPv4'        => ['8.8.8.8', false],
-            'not an IP'                  => ['unknown', false],
+            'first of 173.245.48.0/20'           => ['173.245.48.0', true],
+            'last of 173.245.48.0/20'            => ['173.245.63.255', true],
+            'just past 173.245.48.0/20'          => ['173.245.64.0', false],
+            'just before 162.158.0.0/15'         => ['162.157.255.255', false],
+            'last of 162.158.0.0/15'             => ['162.159.255.255', true],
+            'last of 2a06:98c0::/29'             => ['2a06:98c7:ffff::1', true],
+            'just past 2a06:98c0::/29'           => ['2a06:98c8::1', false],
+            'inside 2606:4700::/32'              => ['2606:4700:ffff::1', true],
+            'just past 2606:4700::/32'           => ['2606:4701::1', false],
+            'non-Cloudflare IPv4'                => ['8.8.8.8', false],
+            'IPv4 sharing 2606:4700::/32 bytes'  => ['38.6.71.0', false],
+            'IPv6 sharing 173.245.48.0/20 bytes' => ['adf5:3000::1', false],
+            'not an IP'                          => ['unknown', false],
         ];
     }
 
