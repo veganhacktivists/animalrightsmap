@@ -48,8 +48,6 @@
   <script src="https://unpkg.com/sweetalert2@11.1.6/dist/sweetalert2.all.min.js"
       integrity="sha256-rchCQnaUfNYpykQA/4sXEQNe7eOSc8mmoGauwzRfqHQ="
       crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 
   <link rel="stylesheet" href="/main.css" />
   <script src="/index.js"></script>
@@ -81,7 +79,7 @@
   </div>
 
   <div class="content" style="padding:0px;overflow:hidden">
-    <iframe id="umap" width="100%" height="300px" frameborder="0" allowfullscreen allow="geolocation" src="https://umap.openstreetmap.fr/en/map/animalrightsmap_1440245?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=false&embedControl=false&printControl=false&datalayersControl=expanded&onLoadPanel=none&captionBar=false&fullscreenControl=false&locateControl=true&measureControl=false" style="overflow:hidden;height:100%;width:100%" height="100%" width="100%"></iframe>
+    <iframe id="umap" title="Map of animal rights groups" width="100%" height="300px" frameborder="0" allowfullscreen allow="geolocation" src="https://umap.openstreetmap.fr/en/map/animalrightsmap_1440245?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=false&embedControl=false&printControl=false&datalayersControl=expanded&onLoadPanel=none&captionBar=false&fullscreenControl=false&locateControl=true&measureControl=false" style="overflow:hidden;height:100%;width:100%" height="100%" width="100%"></iframe>
   </div>
 
   <div class="footermobile" style="background-color: #272525;">
@@ -108,12 +106,12 @@
     </swal-button>
     <swal-html>
       <form id="group-submission-form">
-        <input required type="text" id="name" class="swal2-input" placeholder="Your name">
-        <input required type="email" id="email" class="swal2-input" placeholder="Your email">
-        <input required type="text" id="group-names" class="swal2-input" placeholder="Group name(s)">
-        <input required type="text" id="social-media-links" class="swal2-input" placeholder="Social media link(s)">
-        <input required type="text" id="regions" class="swal2-input" placeholder="City/Region(s)">
-        <textarea id="message" class="swal2-input" placeholder="Anything else?"></textarea>
+        <input required type="text" id="name" class="swal2-input" placeholder="Your name" aria-label="Your name">
+        <input required type="email" id="email" class="swal2-input" placeholder="Your email" aria-label="Your email">
+        <input required type="text" id="group-names" class="swal2-input" placeholder="Group name(s)" aria-label="Group name(s)">
+        <input required type="text" id="social-media-links" class="swal2-input" placeholder="Social media link(s)" aria-label="Social media link(s)">
+        <input required type="text" id="regions" class="swal2-input" placeholder="City/Region(s)" aria-label="City/Region(s)">
+        <textarea id="message" class="swal2-input" placeholder="Anything else?" aria-label="Anything else?"></textarea>
       </form>
     </swal-html>
   </template>
