@@ -5,6 +5,7 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends curl nginx supervisor \
     && rm -rf /var/lib/apt/lists/*
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisord.conf
 WORKDIR /app
