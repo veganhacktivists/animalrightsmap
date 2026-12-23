@@ -28,6 +28,7 @@ docker build --tag "$image" .
 cleanup
 docker run --detach --name "$container" --publish "127.0.0.1:$port:3000" \
     --env MAILGUN_API_KEY="$mailgun_api_key" \
+    --add-host api.eu.mailgun.net:127.0.0.1 \
     "$image" > /dev/null
 
 echo "Waiting for the container's health check..."
@@ -71,6 +72,10 @@ check /composer.json 404 ''
 check /.env 403 ''
 check /mail.php 405 'Method Not Allowed'
 check /mail.php 400 'Invalid submission' --data 'name='
+# Mailgun is unreachable here. PHP notices in the response would turn this into a 200.
+check /mail.php 500 '"Error"' --data-urlencode 'name=Test' --data-urlencode 'email=test@example.org' \
+    --data-urlencode 'groupNames=Test' --data-urlencode 'socialMediaLinks=https://example.org' \
+    --data-urlencode 'regions=Test'
 
 content_type="$(curl --silent --show-error --fail --output /dev/null --write-out '%{content_type}' "$base_url/index.js" || true)"
 if [[ "$content_type" != application/javascript* ]]; then
